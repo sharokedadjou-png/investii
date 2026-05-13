@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import type { ApexOptions } from 'apexcharts';
 import { useApp } from '../context/AppContext';
 import Sidebar from '../components/Sidebar';
 
@@ -9,7 +10,7 @@ const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 export default function Dashboard() {
   const { clients, totalInvested, activeInvestments, notifications } = useApp();
 
-  const chartOptions = {
+  const chartOptions: ApexOptions = {
     chart: {
       type: 'line',
       background: 'transparent',

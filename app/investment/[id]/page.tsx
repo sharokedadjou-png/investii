@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
+import type { ApexOptions } from 'apexcharts';
 import { useApp } from '../../context/AppContext';
 import Sidebar from '../../components/Sidebar';
 
@@ -94,7 +95,7 @@ export default function Investment() {
     }
   };
 
-  const chartOptions = {
+  const chartOptions: ApexOptions = {
     chart: { type: 'candlestick', background: 'transparent' },
     xaxis: { categories: ['1', '2', '3', '4', '5', '6'] },
     yaxis: { labels: { style: { colors: '#ffffff' } } },

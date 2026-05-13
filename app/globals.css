@@ -10,13 +10,38 @@
     text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
   }
   .btn-primary {
-    @apply bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg glow transition-all;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+    transition: all 0.2s ease;
+  }
+  .btn-primary:hover {
+    background-color: #1d4ed8;
   }
   .btn-success {
-    @apply bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition-all;
+    background-color: #16a34a;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    transition: all 0.2s ease;
+  }
+  .btn-success:hover {
+    background-color: #15803d;
   }
   .btn-danger {
-    @apply bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition-all;
+    background-color: #dc2626;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    transition: all 0.2s ease;
+  }
+  .btn-danger:hover {
+    background-color: #b91c1c;
   }
 }
 
