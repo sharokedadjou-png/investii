@@ -31,9 +31,19 @@ export interface Notification {
   timestamp: number;
 }
 
+export interface Transaction {
+  id: string;
+  clientId: string;
+  type: 'invest' | 'withdraw' | 'bill';
+  amount: number;
+  status: 'completed' | 'pending';
+  timestamp: number;
+}
+
 interface AppContextType {
   clients: Client[];
   investments: Investment[];
+  transactions: Transaction[];
   notifications: Notification[];
   totalInvested: number;
   activeInvestments: number;
@@ -43,6 +53,7 @@ interface AppContextType {
   updateProgress: (investmentId: string, progress: number) => void;
   addNotification: (message: string, type: Notification['type']) => void;
   withdraw: (clientId: string, amount: number, method: string) => void;
+  addTransaction: (transaction: Omit<Transaction, 'id' | 'timestamp' | 'status'>) => void;
   login: (email: string, password: string) => boolean;
   logout: () => void;
 }
@@ -58,6 +69,7 @@ export const useApp = () => {
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [clients, setClients] = useState<Client[]>([]);
   const [investments, setInvestments] = useState<Investment[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
@@ -67,14 +79,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const data = JSON.parse(saved);
       setClients(data.clients || []);
       setInvestments(data.investments || []);
+      setTransactions(data.transactions || []);
       setNotifications(data.notifications || []);
       setIsLoggedIn(data.isLoggedIn || false);
     }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('investment-demo-data', JSON.stringify({ clients, investments, notifications, isLoggedIn }));
-  }, [clients, investments, notifications, isLoggedIn]);
+    localStorage.setItem('investment-demo-data', JSON.stringify({ clients, investments, transactions, notifications, isLoggedIn }));
+  }, [clients, investments, transactions, notifications, isLoggedIn]);
 
   const totalInvested = clients.reduce((sum, c) => sum + c.investmentAmount, 0);
   const activeInvestments = investments.filter(i => i.isActive).length;
@@ -96,6 +109,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addNotification(`Client ${clientData.name} inscrit`, 'success');
   };
 
+  const addTransaction = (transactionData: Omit<Transaction, 'id' | 'timestamp' | 'status'>) => {
+    const transaction: Transaction = {
+      ...transactionData,
+      id: 'TX' + Date.now(),
+      timestamp: Date.now(),
+      status: 'completed',
+    };
+    setTransactions(prev => [transaction, ...prev]);
+  };
+
   const startInvestment = (clientId: string) => {
     const investmentId = 'INV' + Date.now();
     const newInvestment: Investment = {
@@ -106,6 +129,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       startTime: Date.now(),
     };
     setInvestments(prev => [...prev, newInvestment]);
+    setClients(prev => prev.map(c => c.id === clientId ? { ...c, investmentAmount: c.investmentAmount + 250 } : c));
+    addTransaction({ clientId, type: 'invest', amount: 250 });
     addNotification('Investissement lancé', 'info');
   };
 
@@ -130,6 +155,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const withdraw = (clientId: string, amount: number, method: string) => {
     setClients(prev => prev.map(c => c.id === clientId ? { ...c, profit: Math.max(0, c.profit - amount) } : c));
     addNotification(`Retrait de ${amount}$ via ${method}`, 'info');
+    addTransaction({ clientId, type: 'withdraw', amount });
+  };
+
+  const addBillTransaction = (clientId: string, amount: number) => {
+    addTransaction({ clientId, type: 'bill', amount });
+    addNotification(`Validation de ${amount}$ effectuée`, 'success');
   };
 
   const login = (email: string, password: string) => {
@@ -148,6 +179,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     <AppContext.Provider value={{
       clients,
       investments,
+      transactions,
       notifications,
       totalInvested,
       activeInvestments,
@@ -157,6 +189,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateProgress,
       addNotification,
       withdraw,
+      addTransaction,
       login,
       logout,
     }}>
